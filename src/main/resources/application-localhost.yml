@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/drobe_db
+    username: drobe_user
+    password: drobe_pass_123
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+app:
+  upload-dir: uploads
+  base-url: http://localhost:8080

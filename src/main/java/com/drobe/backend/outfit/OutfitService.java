@@ -1,15 +1,26 @@
 package com.drobe.backend.outfit;
 
+import com.drew.imaging.ImageMetadataReader;
+import com.drew.imaging.ImageProcessingException;
+import com.drew.metadata.Metadata;
+import com.drew.metadata.exif.ExifSubIFDDirectory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.Instant;
 import java.util.UUID;
+import java.util.Date;
 
 @Service
 public class OutfitService {
@@ -23,22 +34,76 @@ public class OutfitService {
         this.baseUrl = baseUrl;
     }
 
-    public Outfit saveOutfit(MultipartFile file) throws IOException {
+    public Outfit saveOutfit(MultipartFile file) throws IOException, ImageProcessingException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("File is required");
         }
+
         Files.createDirectories(uploadPath);
+
         String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
         String ext = "";
         int dot = original.lastIndexOf('.');
         if (dot >= 0 && dot < original.length() - 1) {
             ext = original.substring(dot);
         }
+
         String filename = UUID.randomUUID() + ext;
         Path target = uploadPath.resolve(filename);
+
         Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+
         String imageUrl = baseUrl + "/uploads/" + filename;
-        Outfit outfit = new Outfit(imageUrl);
+
+        Date exifDate = extractExifDate(target.toFile());
+
+        Instant createdAt;
+        if (exifDate != null && exifDate.toInstant().isAfter(Instant.parse("2000-01-01T00:00:00Z"))) {
+            createdAt = exifDate.toInstant();
+        } else {
+            createdAt = Instant.now();
+        }
+        Outfit outfit = new Outfit(imageUrl, createdAt);
+
         return repo.save(outfit);
+    }
+
+    private Date extractExifDate(File file) throws ImageProcessingException, IOException {
+        try{
+            Metadata metadata = ImageMetadataReader.readMetadata(file);
+            ExifSubIFDDirectory directory = metadata.getFirstDirectoryOfType(ExifSubIFDDirectory.class);
+            if(directory != null){
+                Date date = directory.getDateOriginal();
+                if(date != null){
+                    return date;
+                }
+            }
+        }catch(Exception e){
+            System.out.println("EXIF read failed: "+e.getMessage());
+        }
+        return null;
+    }
+
+    public Page<Outfit> getOutfits(int page, int size){
+        Pageable pageable = PageRequest.of(page,size,Sort.by(Sort.Direction.DESC, "createdAt"));
+        return repo.findAll(pageable);
+    }
+
+    public void deleteOutfit(Long id) throws IOException {
+        Outfit outfit = repo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Outfit not found with id: " + id));
+
+        String imageUrl = outfit.getImageUrl();
+
+        if (imageUrl != null && !imageUrl.isBlank()) {
+            String prefix = baseUrl + "/uploads/";
+            if (imageUrl.startsWith(prefix)) {
+                String filename = imageUrl.substring(prefix.length());
+                Path filePath = uploadPath.resolve(filename).normalize();
+                Files.deleteIfExists(filePath);
+            }
+        }
+
+        repo.delete(outfit);
     }
 }

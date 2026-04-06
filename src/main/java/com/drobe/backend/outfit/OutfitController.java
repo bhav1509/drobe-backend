@@ -1,6 +1,9 @@
 package com.drobe.backend.outfit;
 
+import com.drew.imaging.ImageProcessingException;
+import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,12 +22,21 @@ public class OutfitController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Outfit upload(@RequestPart("file")MultipartFile file) throws IOException{
+    public Outfit upload(@RequestPart("file")MultipartFile file) throws IOException, ImageProcessingException {
         return service.saveOutfit(file);
     }
 
     @GetMapping
-    public List<Outfit> listLatestFirst(){
-        return repo.findAllByOrderByCreatedAtDesc();
+    public ResponseEntity<Page<Outfit>> getOutfits(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ){
+        return ResponseEntity.ok(service.getOutfits(page, size));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteOutfit(@PathVariable("id") Long id) throws IOException {
+        service.deleteOutfit(id);
+        return ResponseEntity.noContent().build();
     }
 }

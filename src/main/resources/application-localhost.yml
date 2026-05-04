@@ -13,10 +13,10 @@ app:
   base-url: ${APP_BASE_URL:http://localhost:8080}
   auth:
     google-client-ids:
-      - ${GOOGLE_WEB_CLIENT_ID:31914620678-43vhaec27nb692r4vouuc3pi59q00ar3.apps.googleusercontent.com}
-      - ${GOOGLE_IOS_CLIENT_ID:31914620678-b2gqvmignnder00nbkf79vtsn2c90q7k.apps.googleusercontent.com}
+      - ${GOOGLE_WEB_CLIENT_ID}
+      - ${GOOGLE_IOS_CLIENT_ID}
     jwt:
-      secret: ${APP_JWT_SECRET:ZGpvYmUtZGV2LWp3dC1zZWNyZXQtY2hhbmdlLXRoaXMtYmVmb3JlLXByb2R1Y3Rpb24tMjAyNg==}
+      secret: ${APP_JWT_SECRET}
       access-token-ttl: 15m
       refresh-token-ttl: 30d
   media:

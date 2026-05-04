@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:drobe_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+app:
+  upload-dir: target/test-uploads
+  base-url: http://localhost:8080
+  auth:
+    google-client-ids:
+      - test-client-id.apps.googleusercontent.com
+    jwt:
+      secret: ZGpvYmUtdGVzdC1qd3Qtc2VjcmV0LWNoYW5nZS1iZWZvcmUtcHJvZHVjdGlvbi0yMDI2
+      access-token-ttl: 15m
+      refresh-token-ttl: 30d
+  media:
+    cloudinary:
+      enabled: false

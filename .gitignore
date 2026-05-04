@@ -36,3 +36,12 @@ uploads/
 .idea/
 .DS_Store
 *.log
+
+.env
+.env.*
+!.env.example
+
+src/main/resources/application-localhost.yml
+src/main/resources/application-*.local.yml
+
+postman/drobe.postman_collection.json

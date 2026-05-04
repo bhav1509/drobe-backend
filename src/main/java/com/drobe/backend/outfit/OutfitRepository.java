@@ -1,7 +1,9 @@
 package com.drobe.backend.outfit;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import java.util.List;
+
 public interface OutfitRepository extends JpaRepository<Outfit, Long>{
-    List<Outfit> findAllByOrderByCreatedAtDesc();
+    Page<Outfit> findByUser_IdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 }

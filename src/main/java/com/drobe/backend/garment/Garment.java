@@ -1,5 +1,7 @@
 package com.drobe.backend.garment;
 
+import com.drobe.backend.media.MediaAsset;
+import com.drobe.backend.user.User;
 import jakarta.persistence.*;
 import java.time.Instant;
 
@@ -11,15 +13,22 @@ public class Garment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String imageUrl;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "media_asset_id")
+    private MediaAsset mediaAsset;
 
     private Instant createdAt;
 
     public Garment() {
     }
 
-    public Garment(String imageUrl, Instant createdAt) {
-        this.imageUrl = imageUrl;
+    public Garment(User user, MediaAsset mediaAsset, Instant createdAt) {
+        this.user = user;
+        this.mediaAsset = mediaAsset;
         this.createdAt = createdAt;
     }
 
@@ -27,20 +36,24 @@ public class Garment {
         return id;
     }
 
-    public String getImageUrl() {
-        return imageUrl;
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public MediaAsset getMediaAsset() {
+        return mediaAsset;
+    }
+
+    public void setMediaAsset(MediaAsset mediaAsset) {
+        this.mediaAsset = mediaAsset;
     }
 
     public Instant getCreatedAt() {
         return createdAt;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
     }
 
     public void setCreatedAt(Instant createdAt) {
